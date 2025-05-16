@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**"
+            ],
+            "defines": ["true = 1", "false = 0"],
+            "compilerPath": "/usr/bin/gcc",
+            "cppStandard": "c++98"
+        }
+    ],
+    "version": 4
+}
