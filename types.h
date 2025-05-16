@@ -3,6 +3,7 @@
 
 typedef unsigned char mac_addr_t[6];
 typedef unsigned char ip_addr_t[4];
+typedef unsigned int port_t;
 
 typedef struct
 {

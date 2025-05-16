@@ -1,6 +1,7 @@
 {
     "makefile.configureOnOpen": false,
     "files.associations": {
-        "equipement.h": "c"
+        "equipement.h": "c",
+        "types.h": "c"
     }
 }
