@@ -2,6 +2,10 @@
     "makefile.configureOnOpen": false,
     "files.associations": {
         "equipement.h": "c",
-        "types.h": "c"
-    }
+        "types.h": "c",
+        "string.h": "c",
+        "stdlib.h": "c",
+        "cstdlib": "c"
+    },
+    "C_Cpp.default.compilerPath": "/usr/bin/gcc-13"
 }

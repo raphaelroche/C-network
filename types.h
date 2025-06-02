@@ -1,5 +1,7 @@
-#include <stdlib.h>
-#include <stdbool.h>
+#pragma once
+
+#include <stdbool.h> // si tu utilises bool dans tes structures
+#include <stddef.h>  // pour size_t
 
 typedef unsigned char mac_addr_t[6];
 typedef unsigned char ip_addr_t[4];
@@ -32,13 +34,47 @@ typedef struct
     table_commutation_t table;
 } switch_t;
 
+typedef enum
+{
+    STATION,
+    SWITCH
+} type_equipement_t;
+
+typedef union
+{
+    station_t station;
+    switch_t sw;
+} donnes_equipement_t;
+
 typedef struct
 {
-    ip_addr_t ip_reseau;
+    type_equipement_t type;
+    donnes_equipement_t donnees;
+} equipement_t;
 
-    station_t *stations;
-    unsigned int nb_stations;
+typedef struct
+{
+    equipement_t *eq1;
+    equipement_t *eq2;
+    unsigned int poids;
+} lien_t;
 
-    switch_t *switchs;
-    unsigned int nb_switchs;
+typedef struct
+{
+    station_t *stations;            // tableau dynamique
+    unsigned int nb_stations;       // nombre de stations actuelle
+    unsigned int capacite_stations; // capacité actuelle du tableau
+
+    switch_t *switchs;             // tableau dynamique
+    unsigned int nb_switchs;       // nombre de switchs actuel
+    unsigned int capacite_switchs; // capacité actuelle du tableau
+
+    lien_t *liens;
+    unsigned int nb_liens;
+    unsigned int capacite_liens;
+
+    equipement_t *equipements;
+    unsigned int nb_equipements;
+    unsigned int capacite_equipements;
+
 } reseau_t;

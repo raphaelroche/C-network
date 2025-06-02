@@ -5,8 +5,11 @@
             "includePath": [
                 "${workspaceFolder}/**"
             ],
-            "defines": ["true=1", "false=0"],
-            "compilerPath": "/usr/bin/gcc",
+            "defines": [
+                "true=1",
+                "false=0"
+            ],
+            "compilerPath": "/usr/bin/gcc-13",
             "cppStandard": "c++98"
         }
     ],
