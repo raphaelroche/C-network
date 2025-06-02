@@ -51,12 +51,19 @@ reseau_t *charger_reseau(const char *file_name)
             sscanf(buffer, "%d", &type);
             if (type == 1)
             {
-                station_t *ma_station = NULL;
+            
                 char temp_mac[32] = {0};
                 char temp_ip[32] = {0};
                 sscanf(buffer, "%d;%31[^;];%31[^;]", &type, temp_mac, temp_ip);
                 mac_addr_t mac;
                 set_mac(&mac, temp_mac);
+                station_t *ma_station = malloc(sizeof(station_t));
+                if (ma_station == NULL) {
+                    perror("malloc station");
+                    fclose(file);
+                    free(mon_reseau);
+                    return NULL;
+                }
                 init_station(ma_station, mac, (const unsigned char *)temp_ip);
                 ajouter_station_reseau(mon_reseau, ma_station);
             }
