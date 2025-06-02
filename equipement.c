@@ -329,7 +329,7 @@ bool ajouter_equipement_reseau(reseau_t *r, equipement_t *e)
     if (r->nb_equipements == r->capacite_equipements)
     {
         size_t nouvelle_capacite = (r->capacite_equipements == 0) ? 8 : r->capacite_equipements * 2;
-        equipement_t **nouveaux_equipements = realloc(r->equipements, nouvelle_capacite * sizeof(equipement_t *));
+        equipement_t *nouveaux_equipements = realloc(r->equipements, nouvelle_capacite * sizeof(equipement_t));
         if (nouveaux_equipements == NULL)
         {
             return false;
