@@ -64,6 +64,7 @@ reseau_t *charger_reseau(const char *file_name)
                 deinit_reseau(mon_reseau);
                 return NULL;
             }
+            temp_ip[strcspn(temp_ip, "\r\n")] = '\0';
 
             station_t *ma_station = malloc(sizeof(station_t));
             if (!ma_station)
@@ -75,6 +76,7 @@ reseau_t *charger_reseau(const char *file_name)
             }
 
             mac_addr_t mac;
+            
             set_mac(&mac, temp_mac);
             init_station(ma_station, mac, (const unsigned char *)temp_ip);
             ajouter_station_reseau(mon_reseau, ma_station);
