@@ -78,3 +78,14 @@ typedef struct
     unsigned int capacite_equipements;
 
 } reseau_t;
+
+typedef struct{
+    uint8_t preambule[7];      
+    uint8_t sfd;               
+    uint8_t adresse_dest[6];   
+    uint8_t adresse_source[6]; 
+    uint16_t type;            
+    uint8_t *data; 
+    uint16_t taille_data;      
+    uint32_t fcs;       
+}trameEthernet_t;
