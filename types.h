@@ -83,8 +83,8 @@ typedef struct
 typedef struct {
     uint8_t* preambule;       
     uint8_t  sfd;              
-    uint8_t* adresse_dest;    
-    uint8_t* adresse_source;   
+    mac_addr_t adresse_dest;   
+    mac_addr_t adresse_source; 
     uint8_t* type;             
     uint8_t* data;          
     size_t   data_len;        

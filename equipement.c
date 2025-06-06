@@ -403,8 +403,6 @@ void afficher_reseau(reseau_t *r)
 void init_trame(trameEthernet_t *t) {
     t->preambule       = malloc(7);
     t->sfd             = 0;
-    t->adresse_dest    = malloc(6);
-    t->adresse_source  = malloc(6);
     t->type            = malloc(2);
     t->data            = malloc(1500); // allocation maximale dès le départ
     t->fcs             = malloc(4);
@@ -414,78 +412,115 @@ void init_trame(trameEthernet_t *t) {
 
 void deinit_trame(trameEthernet_t* t) {
     if (t->preambule)       free(t->preambule);
-    if (t->adresse_dest)    free(t->adresse_dest);
-    if (t->adresse_source)  free(t->adresse_source);
     if (t->type)            free(t->type);
     if (t->data)            free(t->data);
     if (t->fcs)             free(t->fcs);
 
     t->preambule = NULL;
-    t->adresse_dest = NULL;
-    t->adresse_source = NULL;
     t->type = NULL;
     t->data = NULL;
     t->fcs = NULL;
     t->data_len = 0;
 }
 
-void creer_trame(trameEthernet_t *t,const uint8_t* adresse_src,const uint8_t* adresse_dst,uint16_t type,const uint8_t* donnees,size_t data_len) 
-{
+void creer_trame(
+    trameEthernet_t* t,
+    const mac_addr_t adresse_src,
+    const mac_addr_t adresse_dst,
+    uint16_t type,
+    const uint8_t* donnees,
+    size_t data_len
+) {
+    // 1. Préambule : 7 x 0xAA
+    for (int i = 0; i < 7; i++) t->preambule[i] = 0xAA;
 
-    for (int i = 0; i < 7; i++)
-        t->preambule[i] = 0xAA;
-
+    // 2. SFD : 0xAB
     t->sfd = 0xAB;
 
-    memcpy(t->adresse_dest, adresse_dst, 6);
+    // 3. Adresse source et destination
     memcpy(t->adresse_source, adresse_src, 6);
+    memcpy(t->adresse_dest, adresse_dst, 6);
 
+    // 4. Type : 2 octets big endian
     t->type[0] = (type >> 8) & 0xFF;
     t->type[1] = type & 0xFF;
 
-    // Données avec padding (min 46 octets)
-    size_t total_len = (data_len < 46) ? 46 : data_len;
-    memset(t->data, 0, total_len);
+    // 5. Données
+    size_t len = (data_len < 46) ? 46 : data_len;
+    t->data_len = len;
+    memset(t->data, 0, len); // padding
     memcpy(t->data, donnees, data_len);
-    t->data_len = data_len;
 
-    memset(t->fcs, 0, 4); // valeur fictive
+    // 6. FCS : fictif (0x00)
+    memset(t->fcs, 0, 4);
 }
 
 
 
-void afficher_trame(const trameEthernet_t *t) {
-    printf("Trame Ethernet :\n");
-    printf("Adresse Source      : ");
-    for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_source[i]);
+void afficher_trame(const trameEthernet_t* t) {
+    printf("===== Trame Ethernet =====\n");
+
+    // Adresse source
+    printf("Adresse source      : ");
+    for (int i = 0; i < 6; i++) {
+        printf("%02X", t->adresse_source[i]);
+        if (i < 5) printf(":");
+    }
     printf("\n");
 
-    printf("Adresse Destination : ");
-    for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_dest[i]);
+    // Adresse destination
+    printf("Adresse destination : ");
+    for (int i = 0; i < 6; i++) {
+        printf("%02X", t->adresse_dest[i]);
+        if (i < 5) printf(":");
+    }
     printf("\n");
 
-    printf("Type                : 0x%02X%02X\n", t->type[0], t->type[1]);
-    printf("Longueur données    : %zu octets\n", t->data_len);
-}
+    // Type
+    uint16_t type = (t->type[0] << 8) | t->type[1];
+    printf("Type                : 0x%04X\n", type);
 
+    // Données (affichage simple en hexa)
+    printf("Données (%zu octets) : ", t->data_len);
+    for (size_t i = 0; i < t->data_len; i++) {
+        if (i % 16 == 0) printf("\n  ");
+        printf("%02X ", t->data[i]);
+    }
+    printf("\n");
 
-void afficher_trame_hex(const trameEthernet_t *t) {
-    printf("\nTrame complète (hex) :\n");
+    // FCS
+    printf("FCS                 : ");
+    for (int i = 0; i < 4; i++) {
+        printf("%02X ", t->fcs[i]);
+    }
+    printf("\n");
 
+    printf("\n--- Vue hexadécimale complète ---\n");
+
+    printf("Préambule : ");
     for (int i = 0; i < 7; i++) printf("%02X ", t->preambule[i]);
-    printf("%02X ", t->sfd);
 
+    printf("\nSFD       : %02X\n", t->sfd);
+
+    printf("Adresse dest : ");
     for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_dest[i]);
+
+    printf("\nAdresse src  : ");
     for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_source[i]);
 
-    printf("%02X %02X ", t->type[0], t->type[1]);
+    printf("\nType         : ");
+    for (int i = 0; i < 2; i++) printf("%02X ", t->type[i]);
 
-    size_t total_len = (t->data_len < 46) ? 46 : t->data_len;
-    for (size_t i = 0; i < total_len; i++) printf("%02X ", t->data[i]);
+    printf("\nData         : ");
+    for (size_t i = 0; i < t->data_len; i++) {
+        if (i % 16 == 0) printf("\n  ");
+        printf("%02X ", t->data[i]);
+    }
 
+    printf("\nFCS          : ");
     for (int i = 0; i < 4; i++) printf("%02X ", t->fcs[i]);
 
-    printf("\n");
+    printf("\n============================\n");
 }
 
 
