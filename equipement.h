@@ -3,6 +3,7 @@
 #include <string.h>
 #include "reseau.h"
 #include <stdlib.h>
+#include <stdint.h>
 
 // fonctions ip
 bool set_ip(ip_addr_t *ip, const char *input);

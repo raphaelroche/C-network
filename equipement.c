@@ -1,4 +1,5 @@
 #include "equipement.h"
+#include <stdint.h>
 
 // fonctions IP
 bool set_ip(ip_addr_t *ip, const char *input) // lis l'input (qui est une ip) et le met dans l'ip qu'on donne

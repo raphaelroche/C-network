@@ -2,6 +2,7 @@
 
 #include <stdbool.h> // si tu utilises bool dans tes structures
 #include <stddef.h>  // pour size_t
+#include <stdint.h>
 
 typedef unsigned char mac_addr_t[6];
 typedef unsigned char ip_addr_t[4];
