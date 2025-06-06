@@ -481,7 +481,7 @@ void afficher_trame(const trameEthernet_t* t) {
     printf("Type                : 0x%04X\n", type);
 
     // Données (affichage simple en hexa)
-    printf("Données : %s", t->data);
+    printf("Données             : %s", t->data);
     printf("\n");
 
     // FCS
