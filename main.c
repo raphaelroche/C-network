@@ -41,7 +41,7 @@ int main()
     creer_trame(&trame, adresse_src, adresse_dest, type, donnees, donnees_len);
 
     // 5. Affichage utilisateur
-    afficher_trame_utilisateur(&trame);
+    afficher_trame(&trame);
 
     // 6. Affichage hexadécimal brut
     afficher_trame_hex(&trame);
