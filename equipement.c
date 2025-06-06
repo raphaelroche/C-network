@@ -398,3 +398,93 @@ void afficher_reseau(reseau_t *r)
     }
     printf("================\n");
 }
+
+void init_trame(trameEthernet_t *t) {
+    t->preambule       = malloc(7);
+    t->sfd             = 0;
+    t->adresse_dest    = malloc(6);
+    t->adresse_source  = malloc(6);
+    t->type            = malloc(2);
+    t->data            = malloc(1500); // allocation maximale dès le départ
+    t->fcs             = malloc(4);
+    t->data_len        = 0;
+}
+
+
+void deinit_trame(trameEthernet_t* t) {
+    if (t->preambule)       free(t->preambule);
+    if (t->adresse_dest)    free(t->adresse_dest);
+    if (t->adresse_source)  free(t->adresse_source);
+    if (t->type)            free(t->type);
+    if (t->data)            free(t->data);
+    if (t->fcs)             free(t->fcs);
+
+    t->preambule = NULL;
+    t->adresse_dest = NULL;
+    t->adresse_source = NULL;
+    t->type = NULL;
+    t->data = NULL;
+    t->fcs = NULL;
+    t->data_len = 0;
+}
+
+void creer_trame(trameEthernet_t *t,const uint8_t* adresse_src,const uint8_t* adresse_dst,uint16_t type,const uint8_t* donnees,size_t data_len) 
+{
+
+    for (int i = 0; i < 7; i++)
+        t->preambule[i] = 0xAA;
+
+    t->sfd = 0xAB;
+
+    memcpy(t->adresse_dest, adresse_dst, 6);
+    memcpy(t->adresse_source, adresse_src, 6);
+
+    t->type[0] = (type >> 8) & 0xFF;
+    t->type[1] = type & 0xFF;
+
+    // Données avec padding (min 46 octets)
+    size_t total_len = (data_len < 46) ? 46 : data_len;
+    memset(t->data, 0, total_len);
+    memcpy(t->data, donnees, data_len);
+    t->data_len = data_len;
+
+    memset(t->fcs, 0, 4); // valeur fictive
+}
+
+
+
+void afficher_trame(const trameEthernet_t *t) {
+    printf("Trame Ethernet :\n");
+    printf("Adresse Source      : ");
+    for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_source[i]);
+    printf("\n");
+
+    printf("Adresse Destination : ");
+    for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_dest[i]);
+    printf("\n");
+
+    printf("Type                : 0x%02X%02X\n", t->type[0], t->type[1]);
+    printf("Longueur données    : %zu octets\n", t->data_len);
+}
+
+
+void afficher_trame_hex(const trameEthernet_t *t) {
+    printf("\nTrame complète (hex) :\n");
+
+    for (int i = 0; i < 7; i++) printf("%02X ", t->preambule[i]);
+    printf("%02X ", t->sfd);
+
+    for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_dest[i]);
+    for (int i = 0; i < 6; i++) printf("%02X ", t->adresse_source[i]);
+
+    printf("%02X %02X ", t->type[0], t->type[1]);
+
+    size_t total_len = (t->data_len < 46) ? 46 : t->data_len;
+    for (size_t i = 0; i < total_len; i++) printf("%02X ", t->data[i]);
+
+    for (int i = 0; i < 4; i++) printf("%02X ", t->fcs[i]);
+
+    printf("\n");
+}
+
+

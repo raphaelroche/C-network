@@ -39,3 +39,10 @@ bool ajouter_switch_reseau(reseau_t *r, switch_t *sw);
 void afficher_reseau(reseau_t *r);
 lien_t creer_lien(equipement_t *equipement1, equipement_t *equipement2, int poids);
 bool ajouter_liens_reseau(reseau_t *r, lien_t *l);
+
+//fonctions trame ethernet
+void init_trame(trameEthernet_t *t);
+void deinit_trame(trameEthernet_t *t);
+void creer_trame(trameEthernet_t *,const uint8_t* adresse_src, const uint8_t* adresse_dst,uint16_t type,const uint8_t* donnees,size_t data_len);
+void afficher_trame(const trameEthernet_t *t);
+void afficher_trame_hex(const trameEthernet_t *t);
