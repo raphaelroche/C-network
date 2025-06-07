@@ -401,12 +401,12 @@ void afficher_reseau(reseau_t *r)
 }
 
 void init_trame(trameEthernet_t *t) {
-    t->preambule       = malloc(7);
-    t->sfd             = 0;
-    t->type            = malloc(2);
-    t->data            = malloc(1500); // allocation maximale dès le départ
-    t->fcs             = malloc(4);
-    t->data_len        = 0;
+    t->preambule  = malloc(7);
+    t->sfd = 0;
+    t->type  = malloc(2);
+    t->data = malloc(200); // entre 46 et 1500 mais 46 est trop petit, 1500 est trop gros pour ce que nous avons besoin de faire, 200 suffit
+    t->fcs = malloc(4);
+    t->data_len = 0;
 }
 
 
