@@ -145,8 +145,6 @@ void afficher_switch(switch_t *sw)
     printf("Nombre de ports : %u\n", sw->nb_ports);
     printf("Priorité : %u\n", sw->priorite);
 
-    afficher_table_commutation(&(sw->table));
-
     printf("================\n");
 }
 
@@ -428,7 +426,7 @@ void afficher_reseau(reseau_t *r)
         if (r->equipements[i] != NULL && r->equipements[i]->type == STATION)
         {
             station_idx++;
-            printf("Station n°%u (ID: %u)\n", station_idx, i); // ID: l'index dans le tableau equipements
+            printf("Station n°%u \n", station_idx); // ID: l'index dans le tableau equipements
             // Appeler la fonction d'affichage spécifique à la station
             afficher_station(&(r->equipements[i]->donnees.station));
             printf("\n");
@@ -443,7 +441,7 @@ void afficher_reseau(reseau_t *r)
         if (r->equipements[i] != NULL && r->equipements[i]->type == SWITCH)
         {
             switch_idx++;
-            printf("Switch n°%u (ID: %u)\n", switch_idx, i); // ID: l'index dans le tableau equipements
+            printf("Switch n°%u \n", switch_idx); // ID: l'index dans le tableau equipements
             // Appeler la fonction d'affichage spécifique au switch
             afficher_switch(&(r->equipements[i]->donnees.sw));
             printf("\n");
