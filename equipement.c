@@ -151,19 +151,18 @@ void afficher_switch(switch_t *sw)
 // fonctions réseau
 void init_reseau(reseau_t *r)
 {
-    // Assurez-vous que r n'est pas NULL
+    
     if (r == NULL) {
-        // Gérer l'erreur, par exemple : fprintf(stderr, "Erreur : reseau_t* NULL dans init_reseau\n");
+        fprintf(stderr, "Erreur : reseau_t* NULL dans init_reseau\n");
         return;
     }
 
     /* Equipements */
     r->capacite_equipements = 8;
-    // IMPORTANT : allouer un tableau de POINTEURS
+
     r->equipements = malloc(r->capacite_equipements * sizeof(equipement_t *));
     if (r->equipements == NULL)
     {
-        // Gérer l'erreur d'allocation (optionnel, la valeur par défaut à 0 est déjà une gestion minimale)
         perror("malloc equipements dans init_reseau");
         r->capacite_equipements = 0;
     }
@@ -174,34 +173,28 @@ void init_reseau(reseau_t *r)
     r->liens = malloc(r->capacite_liens * sizeof(lien_t));
     if (r->liens == NULL)
     {
-        // Gérer l'erreur d'allocation
         perror("malloc liens dans init_reseau");
         r->capacite_liens = 0;
     }
     r->nb_liens = 0;
 
-    // Les champs relatifs aux stations et switchs spécifiques (capacite_stations, nb_stations, etc.)
-    // n'existent plus dans la structure reseau_t et doivent être retirés.
-    // Si vous les avez toujours, votre definition de reseau_t n'est pas à jour.
+ 
 }
 
 void deinit_equipement(equipement_t *e) {
     if (e == NULL) return;
 
-    // Si vos stations/switchs contiennent des pointeurs dynamiques (par exemple, dans la table de commutation)
-    // vous devrez les libérer ici selon le type de l'équipement.
+   
     if (e->type == SWITCH) {
-        // Appel de deinit_switch_table_commutation(e->donnees.sw.table); par exemple
-        // Si table_commutation_t contient des pointeurs dynamiques (entrees),
-        // il faut libérer e->donnees.sw.table.entrees
+      
         if (e->donnees.sw.table.entrees != NULL) {
             free(e->donnees.sw.table.entrees);
             e->donnees.sw.table.entrees = NULL;
         }
     }
-    // Si station_t avait des pointeurs internes, les libérer ici aussi.
+    
 
-    free(e); // Libère la structure equipement_t elle-même
+    free(e); 
 }
 
 
@@ -216,32 +209,29 @@ void deinit_reseau(reseau_t *r)
         {
             if (r->equipements[i] != NULL)
             {
-                // Appeler une fonction pour désinitialiser l'équipement et libérer sa mémoire
-                deinit_equipement(r->equipements[i]); // Nouvelle fonction à implémenter
-                r->equipements[i] = NULL; // Éviter les doubles libérations
+                deinit_equipement(r->equipements[i]); 
+                r->equipements[i] = NULL; 
             }
         }
-        free(r->equipements); // Libérer le tableau de pointeurs
+        free(r->equipements); 
         r->equipements = NULL;
     }
 
-    // Libérer les liens
+    
     if (r->liens != NULL)
     {
         free(r->liens);
         r->liens = NULL;
     }
 
-    // Réinitialiser les compteurs et capacités à zéro
+    
     r->nb_equipements = 0;
     r->capacite_equipements = 0;
     r->nb_liens = 0;
     r->capacite_liens = 0;
 
-    // Les champs r->stations, r->switchs, nb_stations, etc. n'existent plus.
-    // Supprimez toutes les lignes les concernant.
+    
 }
-
 
 bool existe_station(reseau_t *r, station_t *s)
 {
@@ -271,7 +261,6 @@ bool existe_switch(reseau_t *r, switch_t *sw)
     {
         if (r->equipements[i] != NULL && r->equipements[i]->type == SWITCH)
         {
-            // Accéder aux données du switch via l'union
             switch_t *current_sw = &(r->equipements[i]->donnees.sw);
             if (memcmp(sw->mac, current_sw->mac, sizeof(mac_addr_t)) == 0)
             {
@@ -301,11 +290,11 @@ bool ajouter_equipement_reseau(reseau_t *r, equipement_t *e)
 {
     if (r == NULL || e == NULL) return false;
 
-    // Vérifie la capacité et réalloue si nécessaire
+   
     if (r->nb_equipements == r->capacite_equipements)
     {
         size_t nouvelle_capacite = (r->capacite_equipements == 0) ? 8 : r->capacite_equipements * 2;
-        // IMPORTANT : realloc doit être pour un tableau de POINTEURS
+       
         equipement_t **nouveaux_equipements = realloc(r->equipements, nouvelle_capacite * sizeof(equipement_t *));
         if (nouveaux_equipements == NULL)
         {
@@ -316,10 +305,9 @@ bool ajouter_equipement_reseau(reseau_t *r, equipement_t *e)
         r->capacite_equipements = nouvelle_capacite;
     }
 
-    // Stocke le POINTEUR vers l'équipement, pas la structure elle-même
     r->equipements[r->nb_equipements] = e;
     r->nb_equipements++;
-    // r->nb_equipements est déjà mis à jour ici. Ne pas l'incrémenter ailleurs.
+   
     return true;
 }
 
