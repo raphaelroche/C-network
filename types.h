@@ -62,19 +62,12 @@ typedef struct
 
 typedef struct
 {
-    station_t *stations;            // tableau dynamique
-    unsigned int nb_stations;       // nombre de stations actuelle
-    unsigned int capacite_stations; // capacité actuelle du tableau
-
-    switch_t *switchs;             // tableau dynamique
-    unsigned int nb_switchs;       // nombre de switchs actuel
-    unsigned int capacite_switchs; // capacité actuelle du tableau
 
     lien_t *liens;
     unsigned int nb_liens;
     unsigned int capacite_liens;
 
-    equipement_t *equipements;
+    equipement_t **equipements;
     unsigned int nb_equipements;
     unsigned int capacite_equipements;
 

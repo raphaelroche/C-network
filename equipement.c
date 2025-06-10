@@ -153,29 +153,20 @@ void afficher_switch(switch_t *sw)
 // fonctions réseau
 void init_reseau(reseau_t *r)
 {
-    /* Stations */
-    r->capacite_stations = 8;
-    r->stations = malloc(r->capacite_stations * sizeof(station_t));
-    if (r->stations == NULL)
-    {
-        r->capacite_stations = 0;
+    // Assurez-vous que r n'est pas NULL
+    if (r == NULL) {
+        // Gérer l'erreur, par exemple : fprintf(stderr, "Erreur : reseau_t* NULL dans init_reseau\n");
+        return;
     }
-    r->nb_stations = 0;
-
-    /* Switchs */
-    r->capacite_switchs = 8;
-    r->switchs = malloc(r->capacite_switchs * sizeof(switch_t));
-    if (r->switchs == NULL)
-    {
-        r->capacite_switchs = 0;
-    }
-    r->nb_switchs = 0;
 
     /* Equipements */
     r->capacite_equipements = 8;
+    // IMPORTANT : allouer un tableau de POINTEURS
     r->equipements = malloc(r->capacite_equipements * sizeof(equipement_t *));
     if (r->equipements == NULL)
     {
+        // Gérer l'erreur d'allocation (optionnel, la valeur par défaut à 0 est déjà une gestion minimale)
+        perror("malloc equipements dans init_reseau");
         r->capacite_equipements = 0;
     }
     r->nb_equipements = 0;
@@ -185,106 +176,115 @@ void init_reseau(reseau_t *r)
     r->liens = malloc(r->capacite_liens * sizeof(lien_t));
     if (r->liens == NULL)
     {
+        // Gérer l'erreur d'allocation
+        perror("malloc liens dans init_reseau");
         r->capacite_liens = 0;
     }
     r->nb_liens = 0;
+
+    // Les champs relatifs aux stations et switchs spécifiques (capacite_stations, nb_stations, etc.)
+    // n'existent plus dans la structure reseau_t et doivent être retirés.
+    // Si vous les avez toujours, votre definition de reseau_t n'est pas à jour.
 }
+
+void deinit_equipement(equipement_t *e) {
+    if (e == NULL) return;
+
+    // Si vos stations/switchs contiennent des pointeurs dynamiques (par exemple, dans la table de commutation)
+    // vous devrez les libérer ici selon le type de l'équipement.
+    if (e->type == SWITCH) {
+        // Appel de deinit_switch_table_commutation(e->donnees.sw.table); par exemple
+        // Si table_commutation_t contient des pointeurs dynamiques (entrees),
+        // il faut libérer e->donnees.sw.table.entrees
+        if (e->donnees.sw.table.entrees != NULL) {
+            free(e->donnees.sw.table.entrees);
+            e->donnees.sw.table.entrees = NULL;
+        }
+    }
+    // Si station_t avait des pointeurs internes, les libérer ici aussi.
+
+    free(e); // Libère la structure equipement_t elle-même
+}
+
 
 void deinit_reseau(reseau_t *r)
 {
-    if (r->stations != NULL)
-    {
-        free(r->stations);
-        r->stations = NULL;
-    }
+    if (r == NULL) return;
 
-    for (unsigned int i = 0; i < r->nb_switchs; i++)
-    {
-        deinit_switch(&r->switchs[i]);
-    }
-
-    if (r->switchs != NULL)
-    {
-        free(r->switchs);
-        r->switchs = NULL;
-    }
-
+    // Libérer chaque équipement individuellement
     if (r->equipements != NULL)
     {
-        free(r->equipements);
+        for (unsigned int i = 0; i < r->nb_equipements; i++)
+        {
+            if (r->equipements[i] != NULL)
+            {
+                // Appeler une fonction pour désinitialiser l'équipement et libérer sa mémoire
+                deinit_equipement(r->equipements[i]); // Nouvelle fonction à implémenter
+                r->equipements[i] = NULL; // Éviter les doubles libérations
+            }
+        }
+        free(r->equipements); // Libérer le tableau de pointeurs
         r->equipements = NULL;
     }
 
+    // Libérer les liens
     if (r->liens != NULL)
     {
         free(r->liens);
         r->liens = NULL;
     }
 
-    r->nb_stations = 0;
-    r->capacite_stations = 0;
-
-    r->nb_switchs = 0;
-    r->capacite_switchs = 0;
-
+    // Réinitialiser les compteurs et capacités à zéro
     r->nb_equipements = 0;
     r->capacite_equipements = 0;
-
     r->nb_liens = 0;
     r->capacite_liens = 0;
+
+    // Les champs r->stations, r->switchs, nb_stations, etc. n'existent plus.
+    // Supprimez toutes les lignes les concernant.
 }
+
 
 bool existe_station(reseau_t *r, station_t *s)
 {
-    for (size_t i = 0; i < r->nb_stations; i++)
+    if (r == NULL || s == NULL) return false;
+
+    for (unsigned int i = 0; i < r->nb_equipements; i++)
     {
-        if (memcmp(s->ip, r->stations[i].ip, sizeof(ip_addr_t)) == 0 ||
-            memcmp(s->mac, r->stations[i].mac, sizeof(mac_addr_t)) == 0)
+        if (r->equipements[i] != NULL && r->equipements[i]->type == STATION)
         {
-            return true;
+            // Accéder aux données de la station via l'union
+            station_t *current_s = &(r->equipements[i]->donnees.station);
+            if (memcmp(s->ip, current_s->ip, sizeof(ip_addr_t)) == 0 ||
+                memcmp(s->mac, current_s->mac, sizeof(mac_addr_t)) == 0)
+            {
+                return true;
+            }
         }
     }
     return false;
 }
+
 bool existe_switch(reseau_t *r, switch_t *sw)
 {
-    for (size_t i = 0; i < r->nb_switchs; i++)
+    if (r == NULL || sw == NULL) return false;
+
+    for (unsigned int i = 0; i < r->nb_equipements; i++)
     {
-        if (memcmp(sw->mac, r->switchs[i].mac, sizeof(mac_addr_t)) == 0)
+        if (r->equipements[i] != NULL && r->equipements[i]->type == SWITCH)
         {
-            return true;
+            // Accéder aux données du switch via l'union
+            switch_t *current_sw = &(r->equipements[i]->donnees.sw);
+            if (memcmp(sw->mac, current_sw->mac, sizeof(mac_addr_t)) == 0)
+            {
+                return true;
+            }
         }
     }
     return false;
 }
 
-bool ajouter_station_reseau(reseau_t *r, station_t *s)
-{
-    // on vérifie si la station est déjà dans le réseau
-    if (existe_station(r, s))
-    {
-        return false;
-    }
-    // on vérifie qu'il y a assez de place sinon on réalloue la mémoire
-    if (r->nb_stations == r->capacite_stations)
-    {
-        size_t nouvelle_capacite = r->capacite_stations * 2;
-        station_t *nouvelles_stations = malloc(nouvelle_capacite * sizeof(station_t));
-        if (nouvelles_stations == NULL)
-        {
-            return false;
-        }
-        memcpy(nouvelles_stations, r->stations, r->nb_stations * sizeof(station_t));
-        free(r->stations);
-        r->stations = nouvelles_stations;
-        r->capacite_stations = nouvelle_capacite;
-    }
-    r->stations[r->nb_stations] = *s;
 
-    r->nb_stations++;
-    r->nb_equipements++;
-    return true;
-}
 
 bool existe_lien(reseau_t *r, lien_t *l)
 {
@@ -298,49 +298,30 @@ bool existe_lien(reseau_t *r, lien_t *l)
     return false;
 }
 
-bool ajouter_switch_reseau(reseau_t *r, switch_t *sw)
-{
-    if (existe_switch(r, sw))
-    {
-        return false;
-    }
-    // on vérifie qu'il y a assez de place sinon on réalloue la mémoire
-    if (r->nb_switchs == r->capacite_switchs)
-    {
-        size_t nouvelle_capacite = r->capacite_switchs * 2;
-        switch_t *nouvelles_switchs = malloc(nouvelle_capacite * sizeof(switch_t));
-        if (nouvelles_switchs == NULL)
-        {
-            return false;
-        }
-        memcpy(nouvelles_switchs, r->switchs, r->nb_switchs * sizeof(switch_t));
-        free(r->switchs);
-        r->switchs = nouvelles_switchs;
-        r->capacite_switchs = nouvelle_capacite;
-    }
-    r->switchs[r->nb_switchs] = *sw;
-    r->nb_switchs++;
-    r->nb_equipements++;
-    return true;
-}
 
 bool ajouter_equipement_reseau(reseau_t *r, equipement_t *e)
 {
+    if (r == NULL || e == NULL) return false;
+
     // Vérifie la capacité et réalloue si nécessaire
     if (r->nb_equipements == r->capacite_equipements)
     {
         size_t nouvelle_capacite = (r->capacite_equipements == 0) ? 8 : r->capacite_equipements * 2;
-        equipement_t *nouveaux_equipements = realloc(r->equipements, nouvelle_capacite * sizeof(equipement_t));
+        // IMPORTANT : realloc doit être pour un tableau de POINTEURS
+        equipement_t **nouveaux_equipements = realloc(r->equipements, nouvelle_capacite * sizeof(equipement_t *));
         if (nouveaux_equipements == NULL)
         {
+            perror("realloc equipements dans ajouter_equipement_reseau");
             return false;
         }
         r->equipements = nouveaux_equipements;
         r->capacite_equipements = nouvelle_capacite;
     }
 
-    r->equipements[r->nb_equipements] = *e;
+    // Stocke le POINTEUR vers l'équipement, pas la structure elle-même
+    r->equipements[r->nb_equipements] = e;
     r->nb_equipements++;
+    // r->nb_equipements est déjà mis à jour ici. Ne pas l'incrémenter ailleurs.
     return true;
 }
 
@@ -378,23 +359,106 @@ bool ajouter_liens_reseau(reseau_t *r, lien_t *l)
     r->nb_liens++;
     return true;
 }
+void afficher_equipement_concis(const equipement_t *e) {
+    if (e == NULL) {
+        printf("Equipement Inconnu");
+        return;
+    }
+
+    if (e->type == STATION) {
+        printf("Station (MAC: ");
+        afficher_mac(&(e->donnees.station.mac));
+        printf(", IP: ");
+        afficher_ip(&(e->donnees.station.ip));
+        printf(")");
+    } else if (e->type == SWITCH) {
+        printf("Switch (MAC: ");
+        afficher_mac(&(e->donnees.sw.mac));
+        printf(", Ports: %u)", e->donnees.sw.nb_ports);
+    } else {
+        printf("Type d'equipement inconnu");
+    }
+}
+
+
+void afficher_lien(const lien_t *l)
+{
+    if (l == NULL) {
+        printf("Lien NULL\n");
+        return;
+    }
+
+    printf("Lien :\n");
+    printf("  Entre : ");
+    afficher_equipement_concis(l->eq1);
+    printf("\n  Et    : ");
+    afficher_equipement_concis(l->eq2); 
+    printf("\n  Poids : %d\n", l->poids);
+}
+
 
 void afficher_reseau(reseau_t *r)
 {
+    if (r == NULL) {
+        printf("Le réseau est NULL et ne peut être affiché.\n");
+        return;
+    }
+
     printf("=== RESEAU ===\n");
     printf("\n");
 
-    printf("Stations (%u):\n", r->nb_stations);
-    for (unsigned int i = 0; i < r->nb_stations; i++)
-    {
-        afficher_station(&r->stations[i]);
-        printf("\n");
+    // Compter les stations et switches pour l'affichage des totaux
+    unsigned int total_stations = 0;
+    unsigned int total_switchs = 0;
+    for (unsigned int i = 0; i < r->nb_equipements; i++) {
+        if (r->equipements[i] != NULL) {
+            if (r->equipements[i]->type == STATION) {
+                total_stations++;
+            } else if (r->equipements[i]->type == SWITCH) {
+                total_switchs++;
+            }
+        }
     }
 
-    printf("Switchs (%u):\n", r->nb_switchs);
-    for (unsigned int i = 0; i < r->nb_switchs; i++)
+    printf("Stations (%u):\n", total_stations);
+    // Parcourir le tableau générique d'équipements pour trouver et afficher les stations
+    unsigned int station_idx = 0;
+    for (unsigned int i = 0; i < r->nb_equipements; i++)
     {
-        afficher_switch(&r->switchs[i]);
+        if (r->equipements[i] != NULL && r->equipements[i]->type == STATION)
+        {
+            station_idx++;
+            printf("Station n°%u (ID: %u)\n", station_idx, i); // ID: l'index dans le tableau equipements
+            // Appeler la fonction d'affichage spécifique à la station
+            afficher_station(&(r->equipements[i]->donnees.station));
+            printf("\n");
+        }
+    }
+
+    printf("Switchs (%u):\n", total_switchs);
+    // Parcourir le tableau générique d'équipements pour trouver et afficher les switchs
+    unsigned int switch_idx = 0;
+    for (unsigned int i = 0; i < r->nb_equipements; i++)
+    {
+        if (r->equipements[i] != NULL && r->equipements[i]->type == SWITCH)
+        {
+            switch_idx++;
+            printf("Switch n°%u (ID: %u)\n", switch_idx, i); // ID: l'index dans le tableau equipements
+            // Appeler la fonction d'affichage spécifique au switch
+            afficher_switch(&(r->equipements[i]->donnees.sw));
+            printf("\n");
+        }
+    }
+
+    printf("Liens (%u):\n", r->nb_liens);
+    for(unsigned int i = 0; i < r->nb_liens; i++){
+        printf("Lien n°%u (Poids: %u)\n", (i + 1), r->liens[i].poids);
+        // Ici, vous pouvez afficher les détails des équipements connectés au lien
+        // en utilisant leurs pointeurs r->liens[i].eq1 et r->liens[i].eq2.
+        // Par exemple, en appelant une fonction qui affiche le nom ou l'ID de l'équipement.
+        // afficher_equipement_simplifie(r->liens[i].eq1);
+        // afficher_equipement_simplifie(r->liens[i].eq2);
+        afficher_lien(&r->liens[i]); // Votre fonction afficher_lien est toujours valide si elle gère les pointeurs
         printf("\n");
     }
     printf("================\n");
