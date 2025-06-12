@@ -145,6 +145,7 @@ void afficher_switch(switch_t *sw)
     printf("Nombre de ports : %u\n", sw->nb_ports);
     printf("Priorité : %u\n", sw->priorite);
 
+    afficher_table_commutation(sw->table);
     printf("================\n");
 }
 
