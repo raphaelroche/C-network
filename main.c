@@ -1,8 +1,5 @@
 #include "equipement.h"
 #include "reseau.h"
-#include "trame.h"
-#include "reseau.h"
-#include "stp.h"
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -13,7 +10,7 @@
 int main()
 {
     // --- Partie Gestion du Réseau ---
-    reseau_t *reseau = charger_reseau("mylan.lan");
+    reseau_t *reseau = charger_reseau("mylan_no_cycle.lan");
     if (reseau == NULL)
     {
         fprintf(stderr, "Erreur lors du chargement du réseau. Exiting...\n");

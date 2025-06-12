@@ -136,7 +136,6 @@ void init_switch(switch_t *sw, mac_addr_t mac, unsigned int nb_ports, unsigned i
         sw->ports[i].cout = 100; // par défaut
         // BPDU vide, on le remplira dans initialisation
     }
-    initialiser_bpdu_racine(sw);
 }
 
 /// Initialise le BPDU initial d'un switch (il se proclame racine)

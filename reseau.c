@@ -224,6 +224,7 @@ reseau_t *charger_reseau(const char *file_name)
             // Remplir la partie switch de l'union
             set_mac(&(nouvel_equipement->donnees.sw.mac), temp_mac);
             nouvel_equipement->donnees.sw.nb_ports = nb_ports;
+            nouvel_equipement->donnees.sw.ports = malloc(sizeof(Port) * nb_ports);
             nouvel_equipement->donnees.sw.priorite = priorite;
             // Initialisation de la table de commutation du switch si nécessaire
             // init_table_commutation(&(nouvel_equipement->donnees.sw.table));
