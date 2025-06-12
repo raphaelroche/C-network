@@ -149,6 +149,20 @@ void calculer_etats_ports(reseau_t *reseau)
     }
 }
 
+void initialiser_bpdu_port(Port *port, mac_addr_t mac, unsigned int priorite)
+{
+    // Le switch se considère comme racine au départ
+    port->bpdu_recu.root_id.prioriete = priorite;
+    memcpy(port->bpdu_recu.root_id.mac_racine, mac, sizeof(mac_addr_t));
+
+    port->bpdu_recu.cout_vers_racine = 0;
+
+    port->bpdu_recu.sender_id.prioriete = priorite;
+    memcpy(port->bpdu_recu.sender_id.mac_racine, mac, sizeof(mac_addr_t));
+
+    port->etat = INCONNU;
+}
+
 void run_stp(reseau_t *reseau)
 {
     for (unsigned int i = 0; i < reseau->nb_equipements; i++)

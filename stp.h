@@ -21,3 +21,5 @@ void run_stp(reseau_t *reseau);
 void initialiser_bpdu_racine(switch_t *sw);
 
 void afficher_etat_stp(const reseau_t *reseau);
+
+void initialiser_bpdu_port(Port *port, mac_addr_t mac, unsigned int priorite);

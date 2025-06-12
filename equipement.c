@@ -139,23 +139,17 @@ void init_switch(switch_t *sw, mac_addr_t mac, unsigned int nb_ports, unsigned i
 }
 
 /// Initialise le BPDU initial d'un switch (il se proclame racine)
+
 void initialiser_bpdu_racine(switch_t *sw)
 {
-    // Le switch s’identifie comme racine
-    sw->id.prioriete = sw->priorite;
-    memcpy(sw->id.mac_racine, sw->mac, sizeof(mac_addr_t));
-
-    BPDU bpdu;
-    bpdu.root_id = sw->id;
-    bpdu.sender_id = sw->id;
-    bpdu.cout_vers_racine = 0;
-
-    // Appliquer la BPDU à tous les ports
     for (unsigned int i = 0; i < sw->nb_ports; i++)
     {
-        sw->ports[i].bpdu_recu = bpdu;
-        sw->ports[i].etat = INCONNU;
+        initialiser_bpdu_port(&sw->ports[i], sw->mac, sw->priorite);
     }
+
+    // Mémorise que ce switch se considère lui-même racine
+    sw->id.prioriete = sw->priorite;
+    memcpy(sw->id.mac_racine, sw->mac, sizeof(mac_addr_t));
 }
 
 void deinit_switch(switch_t *sw)
