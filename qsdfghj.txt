@@ -1,0 +1,20 @@
+void initialiser_bpdu_racine(switch_t *sw)
+{
+    // A switch initially considers itself the root bridge.
+    // So, its own ID becomes the root ID, and cost to root is 0.
+    
+    // Set the switch's own root ID (it believes it's the root)
+    sw->id.prioriete = sw->priorite; // Assuming switch_t has a 'priorite' field
+    memcpy(sw->id.mac_racine.bytes, sw->mac.bytes, 6); // Assuming switch_t has a 'mac' field
+
+    // Initialize the BPDU for each port
+    for (unsigned int p = 0; p < sw->nb_ports; p++)
+    {
+        // Each port's received BPDU is initially the switch's own BPDU
+        // as if it's advertising itself as the root.
+        sw->ports[p].bpdu_recu.root_id = sw->id;
+        sw->ports[p].bpdu_recu.cout_vers_racine = 0; // Cost from itself to itself is 0
+        sw->ports[p].bpdu_recu.sender_id = sw->id; // Sender is itself
+        sw->ports[p].etat = INCONNU; // Initial state can be INCONNU or BLOCKING
+    }
+}
