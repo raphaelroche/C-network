@@ -1,5 +1,7 @@
 #include "equipement.h"
 #include "reseau.h"
+#include "trame.h"
+#include "stp.h"
 
 #include <stdlib.h>
 #include <stdio.h>
