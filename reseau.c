@@ -24,13 +24,7 @@ reseau_t *charger_reseau(const char *file_name)
     }
 
     // Initialisation minimaliste. Les capacités seront ajustées ensuite.
-    mon_reseau->equipements = NULL;
-    mon_reseau->nb_equipements = 0;
-    mon_reseau->capacite_equipements = 0;
-
-    mon_reseau->liens = NULL;
-    mon_reseau->nb_liens = 0;
-    mon_reseau->capacite_liens = 0;
+   init_reseau(mon_reseau);
 
     char buffer[1024];
     int nb_eq_from_file = 0, nb_liens_from_file = 0; // Renommés pour éviter la confusion
