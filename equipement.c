@@ -114,6 +114,8 @@ void init_switch(switch_t *sw, mac_addr_t mac, unsigned int nb_ports, unsigned i
     sw->nb_ports = nb_ports;
     sw->priorite = priorite;
 
+    sw->id.mac_racine = mac;
+
     sw->table.nb_entrees = 0;
     sw->table.capacite = 8;
     sw->table.entrees = malloc(sw->table.capacite * sizeof(entree_commutation_t));

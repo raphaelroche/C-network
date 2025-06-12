@@ -3,6 +3,7 @@
 #include <stdbool.h> // si tu utilises bool dans tes structures
 #include <stddef.h>  // pour size_t
 #include <stdint.h>
+#include <stp.h>
 
 typedef unsigned char mac_addr_t[6];
 typedef unsigned char ip_addr_t[4];
@@ -11,7 +12,7 @@ typedef unsigned int port_t;
 typedef struct
 {
     mac_addr_t mac;
-    unsigned int port;
+    port_t port;
 } entree_commutation_t;
 
 typedef struct
@@ -31,6 +32,7 @@ typedef struct
 {
     mac_addr_t mac;
     unsigned int nb_ports;
+    transmitting_id id;
     unsigned int priorite;
     table_commutation_t table;
 } switch_t;
@@ -73,13 +75,14 @@ typedef struct
 
 } reseau_t;
 
-typedef struct {
-    uint8_t* preambule;       
-    uint8_t  sfd;              
-    mac_addr_t adresse_dest;   
-    mac_addr_t adresse_source; 
-    uint8_t* type;             
-    uint8_t* data;          
-    size_t   data_len;        
-    uint8_t* fcs;          
+typedef struct
+{
+    uint8_t *preambule;
+    uint8_t sfd;
+    mac_addr_t adresse_dest;
+    mac_addr_t adresse_source;
+    uint8_t *type;
+    uint8_t *data;
+    size_t data_len;
+    uint8_t *fcs;
 } trameEthernet_t;
