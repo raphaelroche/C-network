@@ -516,7 +516,7 @@ bool ajouter_liens_reseau(reseau_t *r, lien_t *l)
     r->nb_liens++;
     return true;
 }
-void afficher_equipement_concis(const equipement_t *e)
+void afficher_equipement(const equipement_t *e)
 {
     if (e == NULL)
     {
@@ -554,8 +554,8 @@ void afficher_lien(const lien_t *l)
 
     printf("Lien :\n");
     printf("  Entre : ");
-    afficher_equipement_concis(l->eq1);
+    afficher_equipement(l->eq1);
     printf("\n  Et    : ");
-    afficher_equipement_concis(l->eq2);
+    afficher_equipement(l->eq2);
     printf("\n  Poids : %d\n", l->poids);
 }

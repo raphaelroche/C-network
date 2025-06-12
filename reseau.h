@@ -12,4 +12,4 @@ lien_t creer_lien(equipement_t *equipement1, equipement_t *equipement2, int poid
 void afficher_lien(const lien_t *l);
 bool ajouter_liens_reseau(reseau_t *r, lien_t *l);
 void deinit_equipement(equipement_t *e);
-void afficher_equipement_concis(const equipement_t *e);
+void afficher_equipement(const equipement_t *e);
