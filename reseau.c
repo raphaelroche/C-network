@@ -69,12 +69,8 @@ void afficher_reseau(reseau_t *r)
     for (unsigned int i = 0; i < r->nb_liens; i++)
     {
         printf("Lien n°%u (Poids: %u)\n", (i + 1), r->liens[i].poids);
-        // Ici, vous pouvez afficher les détails des équipements connectés au lien
-        // en utilisant leurs pointeurs r->liens[i].eq1 et r->liens[i].eq2.
-        // Par exemple, en appelant une fonction qui affiche le nom ou l'ID de l'équipement.
-        // afficher_equipement_simplifie(r->liens[i].eq1);
-        // afficher_equipement_simplifie(r->liens[i].eq2);
-        afficher_lien(&r->liens[i]); // Votre fonction afficher_lien est toujours valide si elle gère les pointeurs
+      
+        afficher_lien(&r->liens[i]);
         printf("\n");
     }
     printf("================\n");
@@ -97,7 +93,6 @@ reseau_t *charger_reseau(const char *file_name)
         return NULL;
     }
 
-    // Initialisation minimaliste. Les capacités seront ajustées ensuite.
     init_reseau(mon_reseau);
 
     char buffer[1024];
@@ -122,8 +117,7 @@ reseau_t *charger_reseau(const char *file_name)
         return NULL;
     }
 
-    // *** Pré-allouer la mémoire pour les équipements et les liens ***
-    // Cela est plus efficace que de faire des réallocations multiples si les nombres sont connus.
+ 
     mon_reseau->capacite_equipements = nb_eq_from_file;
     mon_reseau->equipements = malloc(mon_reseau->capacite_equipements * sizeof(equipement_t *)); // Tableau de POINTEURS
     if (mon_reseau->equipements == NULL)
@@ -133,7 +127,7 @@ reseau_t *charger_reseau(const char *file_name)
         free(mon_reseau);
         return NULL;
     }
-    // nb_equipements reste à 0, il sera incrémenté lors de l'ajout réel.
+    
 
     mon_reseau->capacite_liens = nb_liens_from_file;
     mon_reseau->liens = malloc(mon_reseau->capacite_liens * sizeof(lien_t));
@@ -141,17 +135,15 @@ reseau_t *charger_reseau(const char *file_name)
     {
         perror("malloc liens (pre-allocation)");
         fclose(file);
-        // N'oubliez pas de libérer les équipements déjà alloués s'il y a une erreur ici
-        // (même si dans ce cas, le tableau equipements est vide, il a été alloué).
+       
         if (mon_reseau->equipements != NULL)
             free(mon_reseau->equipements);
         free(mon_reseau);
         return NULL;
     }
-    // nb_liens reste à 0, il sera incrémenté lors de l'ajout réel.
 
     // --- Lecture et ajout des Équipements ---
-    for (int i = 0; i < nb_eq_from_file; i++) // Utilisez nb_eq_from_file pour la boucle
+    for (int i = 0; i < nb_eq_from_file; i++) 
     {
         if (!fgets(buffer, sizeof(buffer), file))
         {
@@ -201,10 +193,7 @@ reseau_t *charger_reseau(const char *file_name)
             // Remplir la partie station de l'union
             set_mac(&(nouvel_equipement->donnees.station.mac), temp_mac);
             set_ip(&(nouvel_equipement->donnees.station.ip), temp_ip);
-            // Assurez-vous que init_station est appelée sur le membre de l'union si elle fait plus
-            // Par exemple, si init_station initialise d'autres champs non liés à mac/ip
-            // init_station(&(nouvel_equipement->donnees.station), mac, ip);
-            // mais mac et ip sont déjà copiés avec set_mac/set_ip donc c'est redondant ici
+       
         }
         else if (type == 2) // switch
         {
@@ -226,8 +215,7 @@ reseau_t *charger_reseau(const char *file_name)
             nouvel_equipement->donnees.sw.nb_ports = nb_ports;
             nouvel_equipement->donnees.sw.ports = malloc(sizeof(Port) * nb_ports);
             nouvel_equipement->donnees.sw.priorite = priorite;
-            // Initialisation de la table de commutation du switch si nécessaire
-            // init_table_commutation(&(nouvel_equipement->donnees.sw.table));
+         
         }
         else
         {
@@ -239,14 +227,9 @@ reseau_t *charger_reseau(const char *file_name)
             return NULL;
         }
 
-        // Ajouter le POINTEUR vers l'équipement à notre tableau générique
-        // Note: puisque nous avons pré-alloué, cette fonction d'ajout simplifiée est suffisante
-        // Si vous utilisez une fonction `ajouter_equipement_reseau` qui gère le realloc,
-        // assurez-vous qu'elle est adaptée comme je l'ai montré précédemment.
         if (mon_reseau->nb_equipements >= mon_reseau->capacite_equipements)
         {
-            // Cela ne devrait pas arriver avec la pré-allocation si nb_eq_from_file est correct.
-            // Mais c'est une bonne vérification.
+           
             fprintf(stderr, "Erreur interne: capacité équipements dépassée lors de l'ajout.\n");
             free(nouvel_equipement);
             fclose(file);
@@ -257,9 +240,7 @@ reseau_t *charger_reseau(const char *file_name)
         mon_reseau->equipements[mon_reseau->nb_equipements] = nouvel_equipement;
         mon_reseau->nb_equipements++; // Incrémenter le compteur d'éléments réels
 
-        // Les appels à ajouter_station_reseau ou ajouter_switch_reseau sont obsolètes ici.
-        // Ils devraient seulement servir si vous voulez encapsuler la création de l'équipement_t
-        // pour une station/switch depuis une source autre que le fichier.
+       
     }
 
     // --- Lecture et ajout des Liens ---
@@ -304,11 +285,7 @@ reseau_t *charger_reseau(const char *file_name)
 
         // Créer et ajouter le lien
         lien_t lien = creer_lien(equip1, equip2, poids);
-        // Note: ajouter_liens_reseau peut gérer la réallocation si capacite_liens a été dépassée.
-        // Si vous avez pré-alloué exactement 'nb_liens_from_file', vous pouvez juste faire:
-        // mon_reseau->liens[mon_reseau->nb_liens] = lien;
-        // mon_reseau->nb_liens++;
-        // Sinon, utilisez votre fonction ajouter_liens_reseau modifiée qui gère la réallocation.
+        
         if (!ajouter_liens_reseau(mon_reseau, &lien))
         {
             fprintf(stderr, "Échec de l'ajout du lien %d.\n", i);
