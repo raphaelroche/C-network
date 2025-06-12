@@ -15,7 +15,7 @@ int main()
     reseau_t *reseau = charger_reseau("mylan_no_cycle.lan");
     if (reseau == NULL)
     {
-        fprintf(stderr, "Erreur lors du chargement du réseau. Exiting...\n");
+        fprintf(stderr, "Erreur lors du chargement du réseau. \n");
         return EXIT_FAILURE;
     }
 
