@@ -3,7 +3,6 @@
 #include <stdbool.h> // si tu utilises bool dans tes structures
 #include <stddef.h>  // pour size_t
 #include <stdint.h>
-#include <stp.h>
 
 typedef unsigned char mac_addr_t[6];
 typedef unsigned char ip_addr_t[4];
@@ -28,6 +27,35 @@ typedef struct
     ip_addr_t ip;
 } station_t;
 
+typedef enum
+{
+    INCONNU,
+    DESIGNE,
+    PORT_RACINE,
+    BLOQUE
+} EtatDuPort;
+
+typedef struct transmitting_id
+{
+    unsigned int prioriete;
+    mac_addr_t mac_racine;
+} transmitting_id;
+
+typedef struct BPDU
+{
+    unsigned int cout_vers_racine;
+    transmitting_id root_id;
+    transmitting_id sender_id;
+} BPDU;
+
+typedef struct
+{
+    int id_equipement_connecte;
+    int cout;
+    BPDU bpdu_recu;
+    EtatDuPort etat;
+} Port;
+
 typedef struct
 {
     mac_addr_t mac;
@@ -35,6 +63,7 @@ typedef struct
     transmitting_id id;
     unsigned int priorite;
     table_commutation_t table;
+    Port *ports; // tableau de ports dynamiques (table d'association)
 } switch_t;
 
 typedef enum

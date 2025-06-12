@@ -25,6 +25,11 @@ void afficher_mac(const mac_addr_t *mac)
     printf("%02X:%02X:%02X:%02X:%02X:%02X", (*mac)[0], (*mac)[1], (*mac)[2], (*mac)[3], (*mac)[4], (*mac)[5]);
 }
 
+int compare_mac(mac_addr_t mac1, mac_addr_t mac2)
+{
+    return memcmp(mac1, mac2, 6);
+}
+
 // fonctions table commutation
 //  pour init et deinit je m'inspire de m23
 void init_table_commutation(table_commutation_t *t)
@@ -114,14 +119,43 @@ void init_switch(switch_t *sw, mac_addr_t mac, unsigned int nb_ports, unsigned i
     sw->nb_ports = nb_ports;
     sw->priorite = priorite;
 
-    sw->id.mac_racine = mac;
+    sw->id.prioriete = priorite;
+    memcpy(sw->id.mac_racine, mac, sizeof(mac_addr_t));
 
+    // table de commutation
     sw->table.nb_entrees = 0;
     sw->table.capacite = 8;
     sw->table.entrees = malloc(sw->table.capacite * sizeof(entree_commutation_t));
-    if (sw->table.entrees == NULL)
+
+    // ALLOCATION des ports
+    sw->ports = malloc(sizeof(Port) * nb_ports);
+    for (unsigned int i = 0; i < nb_ports; i++)
     {
-        sw->table.capacite = 0;
+        sw->ports[i].etat = INCONNU;
+        sw->ports[i].id_equipement_connecte = -1;
+        sw->ports[i].cout = 100; // par défaut
+        // BPDU vide, on le remplira dans initialisation
+    }
+    initialiser_bpdu_racine(sw);
+}
+
+/// Initialise le BPDU initial d'un switch (il se proclame racine)
+void initialiser_bpdu_racine(switch_t *sw)
+{
+    // Le switch s’identifie comme racine
+    sw->id.prioriete = sw->priorite;
+    memcpy(sw->id.mac_racine, sw->mac, sizeof(mac_addr_t));
+
+    BPDU bpdu;
+    bpdu.root_id = sw->id;
+    bpdu.sender_id = sw->id;
+    bpdu.cout_vers_racine = 0;
+
+    // Appliquer la BPDU à tous les ports
+    for (unsigned int i = 0; i < sw->nb_ports; i++)
+    {
+        sw->ports[i].bpdu_recu = bpdu;
+        sw->ports[i].etat = INCONNU;
     }
 }
 

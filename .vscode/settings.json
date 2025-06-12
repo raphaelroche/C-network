@@ -5,7 +5,8 @@
         "types.h": "c",
         "string.h": "c",
         "stdlib.h": "c",
-        "cstdlib": "c"
+        "cstdlib": "c",
+        "stp.h": "c"
     },
     "C_Cpp.default.compilerPath": "/usr/bin/gcc-13"
 }
